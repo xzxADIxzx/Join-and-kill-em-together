@@ -16,7 +16,7 @@ public static class Progress
             Log.Info("[SAVE] Skipping due to the mission being custom");
             return;
         }
-        if (GetMissionName.EnumerateMissionNumbers().All(n => n != sm.levelNumber))
+        if (GetMissionName.EnumerateMissionNumbers().Lacks(sm.levelNumber))
         {
             Log.Info("[SAVE] Skipping due to the mission being invalid");
             return;

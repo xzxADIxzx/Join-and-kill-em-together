@@ -1,5 +1,5 @@
 global using Jaket.Tools; // delegates
-global using static Jaket.Tools.Enumy;
+global using static Jaket.Tools.Enums;
 global using static Jaket.Tools.Props;
 global using static Jaket.Tools.Tools;
 global using Ptr = System.IntPtr;

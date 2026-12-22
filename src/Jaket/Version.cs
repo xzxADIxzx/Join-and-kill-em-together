@@ -76,7 +76,7 @@ public static partial class Version
         code =>
         {
             List<string> incompatible = new();
-            Chainloader.PluginInfos.Keys.Each(p => Compatible.All(c => c != p), incompatible.Add);
+            Chainloader.PluginInfos.Keys.Each(Compatible.Lacks, incompatible.Add);
 
             if (HasIncompatibility = incompatible.Count > 0)
                 Log.Warning($"[UPDT] Incompatible mods found: {string.Join(", ", incompatible)}");

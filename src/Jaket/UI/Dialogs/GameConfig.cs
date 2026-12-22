@@ -39,7 +39,7 @@ public class GameConfig : Fragment
             scroll = b.ScrollH(Gamemodes.All.Length * 228f - 8f, 300f).content.Add<Bar>(s =>
             {
                 s.Setup(false, 0f);
-                Events.Post(() => ModAssets.CardIcons.All(t => t != null), () => Gamemodes.All.Each(m =>
+                Events.Post(() => ModAssets.CardIcons.Lacks(null), () => Gamemodes.All.Each(m =>
                 {
                     var img = cards[(byte)m] = s.Image(ModAssets.CardIcons[(byte)m], 220f);
                     var btn = Builder.Rect("Mode", img, new()           );

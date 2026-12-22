@@ -47,7 +47,7 @@ public static class Stats
         Received = 0;
         Interlocked.Exchange(ref Sent, 0);
 
-        Ping = Networking.Connections.Cast(c => c.QuickStatus().Ping).Max();
+        Ping = Networking.Connections.Cast(c => c.QuickStatus().Ping).Max() ?? 0;
 
         Read = Write = Entity = Common = Thread = Jitter = 0L;
     }

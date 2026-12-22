@@ -87,7 +87,7 @@ public class EmoteWheel : Fragment
         }));
     }
 
-    public override void Rebuild() => Events.Post(() => ModAssets.EmoteIcons.All(t => t != null) && ModAssets.EmoteGlows.All(t => t != null), () =>
+    public override void Rebuild() => Events.Post(() => ModAssets.EmoteIcons.Lacks(null) && ModAssets.EmoteGlows.Lacks(null), () =>
     {
         for (int i = 0; i < 6; i++)
         {
