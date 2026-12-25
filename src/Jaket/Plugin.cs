@@ -35,17 +35,14 @@ public class Plugin : MonoBehaviour
 
         Events.Load();
         Events.OnMainMenuLoad += Init;
-        Application.wantsToQuit += Quit;
+        Application.quitting += Quit;
     }
 
-    private bool Quit()
+    private void Quit()
     {
         Log.Info("[INIT] Received an application shutdown notification");
         Log.Flush();
-
-        Events.InternalFlushFinish = Application.Quit;
-        Application.wantsToQuit -= Quit;
-        return false;
+        Log.Completion.Wait();
     }
 
     private void Init()

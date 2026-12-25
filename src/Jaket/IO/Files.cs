@@ -64,8 +64,8 @@ public static class Files
     #endregion
     #region io
 
-    /// <summary> Asynchronously writes the lines to the file. </summary>
-    public static void Append(string file, IEnumerable<string> lines) => File.AppendAllLinesAsync(file, lines).ContinueWith(_ => Events.InternalFlushFinish());
+    /// <summary> Synchronously writes the lines to the file. </summary>
+    public static void Append(string file, IEnumerable<string> lines) => File.AppendAllLines(file, lines);
 
     /// <summary> Synchronously reads all bytes from the file. </summary>
     public static byte[] ReadBytes(string file) => File.ReadAllBytes(file);

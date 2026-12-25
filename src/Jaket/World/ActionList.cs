@@ -381,6 +381,8 @@ public static class ActionList
                 b.GetComponent<Button>().interactable = LobbyController.IsOwner;
             }
         });
+        // TODO merge these two and override the leave mission button
+        // TODO maybe even replace those with harmony patches + call Movement.UpdateState
 
         #endregion
         #region beta

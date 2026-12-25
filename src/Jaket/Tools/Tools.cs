@@ -57,6 +57,11 @@ public static partial class Tools
     /// <summary> Loads a scene by its name. </summary>
     public static void LoadScn(string scene) => SceneHelper.LoadScene(scene);
 
+    /// <summary> Whether the current thread is main. </summary>
+    public static bool MainThread => UnityEngine.Object.CurrentThreadIsMainThread();
+    /// <summary> Whether the current thread is pool. </summary>
+    public static bool PoolThread => !MainThread;
+
     #endregion
     #region world
 

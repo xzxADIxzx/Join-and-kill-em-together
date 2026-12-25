@@ -17,8 +17,6 @@ public static class Events
 
     /// <summary> Triggered after loading any scene. </summary>
     public static Runnable InternalSceneLoaded { set => UnityEngine.SceneManagement.SceneManager.sceneLoaded += (_, _) => value(); }
-    /// <summary> Triggered after finishing a flush. </summary>
-    public static Runnable InternalFlushFinish = () => Log.Ready = true;
 
     /// <summary> Triggered when the loading of any scene starts. </summary>
     public static SafeEvent OnLoadingStart = new("load-start");

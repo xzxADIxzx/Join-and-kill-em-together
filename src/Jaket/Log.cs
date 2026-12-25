@@ -2,13 +2,12 @@ namespace Jaket;
 
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 using Logger = plog.Logger;
 using PLevel = plog.Models.Level;
 
 using Jaket.IO;
-
-using static Jaket.UI.Lib.Pal;
 
 /// <summary> Logger used in the project for convenience. </summary>
 public static class Log
@@ -16,38 +15,36 @@ public static class Log
     /// <summary> Formatted regional time. </summary>
     public static string Time => DateTime.Now.ToString("yyyy.MM.dd HH:mm:ss");
 
-    /// <summary> Number of logs that are stored in memory before being written. </summary>
-    public const int STORAGE_CAPACITY = 64;
-    /// <summary> Logs waiting their turn to be written. </summary>
-    public static List<string> ToWrite = new(STORAGE_CAPACITY);
+    /// <summary> Number of logs to store. </summary>
+    private static int buffered = 64;
+    /// <summary> Buffer that stores logs. </summary>
+    private static List<string> buffer = new(buffered);
 
-    /// <summary> Whether the previous flush operation has been finished. </summary>
-    public static bool Ready = true;
-    /// <summary> Logs that are being written at the moment. </summary>
-    public static List<string> Writing;
+    /// <summary> Output point for the in-game console. </summary>
+    private static Logger logger;
+    /// <summary> Output point for a long-term logging. </summary>
+    private static string file;
 
-    /// <summary> Output point for Unity and console. </summary>
-    public static Logger Logger;
-    /// <summary> Output point for long-term logging. </summary>
-    public static string File;
+    /// <summary> Completes once a flush is done. </summary>
+    public static Task Completion = Task.CompletedTask;
 
     /// <summary> Creates output points for logs. </summary>
     public static void Load()
     {
-        Logger = new("Jaket");
-        File = Files.Join(Files.Logs, $"Logs of {Time.Replace(':', '.')}.log");
+        logger = new("Jaket");
+        file = Files.Join(Files.Logs, $"Logs of {Time.Replace(':', '.')}.log");
     }
 
-    /// <summary> Formats and writes the message to the output points. </summary>
-    public static void LogLevel(Level level, string msg)
+    /// <summary> Formats and writes the message. </summary>
+    public static void Record(Level level, string msg)
     {
-        if (!UnityEngine.Object.CurrentThreadIsMainThread())
+        if (PoolThread)
         {
-            Events.Post(() => LogLevel(level, msg));
+            Events.Post(() => Record(level, msg));
             return;
         }
 
-        Logger.Record(level == Level.Debug ? $"<color={Light}>{msg}</color>" : msg, level switch
+        logger.Record(msg, level switch
         {
             Level.Debug   => PLevel.CommandLine,
             Level.Info    => PLevel.Info,
@@ -55,37 +52,40 @@ public static class Log
             Level.Error   => PLevel.Error,
             _             => PLevel.Off,
         });
+        buffer.Add($"[{Time}] [{(char)level}] {msg}");
 
-        ToWrite.Add($"[{Time}] [{(char)level}] {msg}");
-        if (ToWrite.Count >= STORAGE_CAPACITY) Flush();
+        if (buffer.Count >= buffered || level == Level.Error) Flush();
     }
 
-    /// <summary> Flushes all logs to a file; creates a folder if it doesn't exist. </summary>
+    /// <summary> Flushes all messages to a file. </summary>
     public static void Flush()
     {
-        if (ToWrite.Count == 0 || !Ready) return;
+        if (buffer.Count == 0) return;
 
-        Files.MakeDir(Files.Logs);
-        Files.Append(File, Writing = ToWrite);
+        var batch = buffer;
+        buffer = new(buffered);
 
-        ToWrite = new(STORAGE_CAPACITY);
-        Ready = false;
+        Completion = Completion.ContinueWith(_ =>
+        {
+            Files.MakeDir(Files.Logs);
+            Files.Append(file, batch);
+        });
     }
 
     /// <summary> Any kind of mere info or flood. </summary>
-    public static void Debug(string msg) => LogLevel(Level.Debug, msg);
+    public static void Debug(string msg) => Record(Level.Debug, msg);
 
     /// <summary> Any kind of common information. </summary>
-    public static void Info(string msg) => LogLevel(Level.Info, msg);
+    public static void Info(string msg) => Record(Level.Info, msg);
 
     /// <summary> Any kind of uncommon behaviors. </summary>
-    public static void Warning(string msg) => LogLevel(Level.Warning, msg);
+    public static void Warning(string msg) => Record(Level.Warning, msg);
 
     /// <summary> Any kind of unacceptable situation. </summary>
-    public static void Error(string msg) => LogLevel(Level.Error, msg);
+    public static void Error(string msg) => Record(Level.Error, msg);
 
     /// <summary> Any kind of unacceptable exception. </summary>
-    public static void Error(string msg, Exception e) => LogLevel(Level.Error, $"{msg}\n{e}");
+    public static void Error(string msg, Exception e) => Record(Level.Error, $"{msg}\n{e}");
 
     /// <summary> Log importance levels. </summary>
     public enum Level
