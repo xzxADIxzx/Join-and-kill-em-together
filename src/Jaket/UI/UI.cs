@@ -92,7 +92,7 @@ public static class UI
         LeftGroup = [ Chat, LobbyTab, PlayerList, Settings, Debug ];
         MidlGroup = [ LobbyList, GameConfig, Privileges, Sprays ];
 
-        Log.Info($"[FACE] Builded {Dialogs.Length} dialogs and {Fragments.Length} fragments");
+        Log.Info($"[BNDL] Builded {Dialogs.Length} dialogs and {Fragments.Length} fragments");
     });
 
     /// <summary> Hides all of the elements in the given group except the fragment and runs the callbacks. </summary>

@@ -91,7 +91,7 @@ public static class Entities
                 var idx = counter++;
                 GameAssets.Prefab(p, p => (Prefabs[(byte)idx] = p).Add<Entity.Identifier>(i => i.Type = idx));
             });
-            if (counter != ++to) Log.Warning($"[ENTS] Prefabs of the vendor {GetType().Name} do not match up with the specified range");
+            if (counter != ++to) Log.Error($"[ENTS] Prefabs of the vendor {GetType().Name} do not match up with the specified range");
         }
 
         /// <summary> Fills the specified range with a supplier generated from the given entity type using reflection. </summary>

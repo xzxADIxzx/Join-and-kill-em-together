@@ -15,9 +15,6 @@ public static class Events
 {
     #region events
 
-    /// <summary> Triggered after loading any scene. </summary>
-    public static Runnable InternalSceneLoaded { set => UnityEngine.SceneManagement.SceneManager.sceneLoaded += (_, _) => value(); }
-
     /// <summary> Triggered when the loading of any scene starts. </summary>
     public static SafeEvent OnLoadingStart = new("load-start");
     /// <summary> Triggered when the loading of any scene ends. </summary>
@@ -52,7 +49,7 @@ public static class Events
     /// <summary> Subscribes to several events for proper work. </summary>
     public static void Load()
     {
-        InternalSceneLoaded = () =>
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += (_, _) =>
         {
             OnLoad.Fire();
             if (Scene == "Main Menu") OnMainMenuLoad.Fire();

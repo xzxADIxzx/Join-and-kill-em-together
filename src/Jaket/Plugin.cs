@@ -13,9 +13,9 @@ using Jaket.UI.Lib;
 using Jaket.World;
 
 [BepInPlugin("xzxADIxzx.Jaket", "Jaket", Version.CURRENT)]
-public class PluginLoader : BaseUnityPlugin
+public class Bootloader : BaseUnityPlugin
 {
-    private void Awake() => Events.InternalSceneLoaded = () => Plugin.Instance ??= Create<Plugin>("Jaket");
+    private void Awake() => Create<Plugin>("Jaket");
 }
 
 /// <summary> Main class of the project that loads, initializes and stores different components of it. </summary>
@@ -23,32 +23,25 @@ public class Plugin : MonoBehaviour
 {
     /// <summary> Singleton of the project. </summary>
     public static Plugin Instance;
-    /// <summary> Whether the plugin has been initialized. </summary>
-    public bool Initialized;
 
-    private void Awake() => Keep(this);
+    private void Awake() => Keep(Instance = this);
 
-    private void Start()
-    {
-        Log.Load();
-        Log.Info("[INIT] Jaket bootloader has been created");
-
-        Events.Load();
-        Events.OnMainMenuLoad += Init;
-        Application.quitting += Quit;
-    }
-
-    private void Quit()
-    {
-        Log.Info("[INIT] Received an application shutdown notification");
-        Log.Flush();
-        Log.Completion.Wait();
-    }
+    private void Start() => Init();
 
     private void Init()
     {
-        if (Initialized) return;
-        Initialized = true; // even if the plugin fails to load, it should not try again
+        Events.Load();
+        Log.Load();
+        Log.Info("[INIT] Jaket bootloader has been created");
+
+        Application.logMessageReceived += (msg, e, type) =>
+        {
+            if (type is LogType.Error or LogType.Exception)
+            {
+                Log.Record(Log.Level.Error, $"[INIT] {msg}\n{e}", op1: false);
+            }
+        };
+        Application.quitting += Quit;
 
         Log.Info("[INIT] Loading content...");
 
@@ -82,6 +75,13 @@ public class Plugin : MonoBehaviour
         Patches.LoadStatic();
 
         Log.Info("[INIT] Jaket has been initialized");
+    }
+
+    private void Quit()
+    {
+        Log.Info("[INIT] Received an application shutdown notification");
+        Log.Flush();
+        Log.Completion.Wait();
     }
 
     private void LateUpdate() => Events.Main();

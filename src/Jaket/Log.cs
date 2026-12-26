@@ -36,7 +36,7 @@ public static class Log
     }
 
     /// <summary> Formats and writes the message. </summary>
-    public static void Record(Level level, string msg)
+    public static void Record(Level level, string msg, bool op1 = true, bool op2 = true)
     {
         if (PoolThread)
         {
@@ -44,7 +44,7 @@ public static class Log
             return;
         }
 
-        logger.Record(msg, level switch
+        if (op1) logger.Record(msg, level switch
         {
             Level.Debug   => PLevel.CommandLine,
             Level.Info    => PLevel.Info,
@@ -52,7 +52,7 @@ public static class Log
             Level.Error   => PLevel.Error,
             _             => PLevel.Off,
         });
-        buffer.Add($"[{Time}] [{(char)level}] {msg}");
+        if (op2) buffer.Add($"[{Time}] [{(char)level}] {msg}");
 
         if (buffer.Count >= buffered || level == Level.Error) Flush();
     }
