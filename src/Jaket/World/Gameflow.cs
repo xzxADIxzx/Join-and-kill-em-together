@@ -120,10 +120,12 @@ public class Gameflow
             Teams.All.Each(t => data |= Random.Range(0, 24) << (byte)t * 5);
             LobbyController.Lobby?.SendChatString("#/s" + data);
         }
-
-        UI.Spectator.Rebuild();
-        UI.Chat.DisplayText(null, false);
-        Active = true;
+        if (UI.Spectator != null && UI.Chat != null)
+        {
+            UI.Spectator.Rebuild();
+            UI.Chat.DisplayText(null, false);
+            Active = true;
+        }
     }
 
     /// <summary> Handles gamemode specific actions on round start. </summary>

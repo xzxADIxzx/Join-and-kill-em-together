@@ -15,7 +15,7 @@ using Jaket.World;
 [BepInPlugin("xzxADIxzx.Jaket", "Jaket", Version.CURRENT)]
 public class Bootloader : BaseUnityPlugin
 {
-    private void Awake() => Create<Plugin>("Jaket");
+    private void Awake() => Create<Plugin>("Jaket").gameObject.hideFlags = HideFlags.HideAndDontSave;
 }
 
 /// <summary> Main class of the project that loads, initializes and stores different components of it. </summary>

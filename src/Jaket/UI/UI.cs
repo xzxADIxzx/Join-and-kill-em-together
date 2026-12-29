@@ -56,7 +56,7 @@ public static class UI
     /// <summary> Builds the interface. </summary>
     public static void Build() => Tex.OnLoad(() =>
     {
-        static void Fix()
+        Events.OnLoad += () => Events.Post(() =>
         {
             hm.text.font = ModAssets.TmpFont;
             hm.Add<UnityEngine.Canvas>(c =>
@@ -64,9 +64,7 @@ public static class UI
                 c.overrideSorting = true;
                 c.sortingOrder = 42 + 01;
             });
-        }
-        Fix();
-        Events.OnLoad += () => Events.Post(Fix);
+        });
 
         var root = Create("UI", Plugin.Instance.transform).transform;
 

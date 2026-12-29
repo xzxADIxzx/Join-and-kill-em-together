@@ -34,7 +34,7 @@ public static class Networking
     /// <summary> Backbone of the entire network of entities. </summary>
     public static Pools Entities = new();
     /// <summary> Singleton of the local player. </summary>
-    public static LocalPlayer LocalPlayer = new();
+    public static LocalPlayer LocalPlayer;
 
     /// <summary> Whether any scene is loading at the moment. </summary>
     public static bool Loading;
@@ -66,9 +66,15 @@ public static class Networking
     /// <summary> Subscribes to several events for proper work. </summary>
     public static void Load()
     {
-        SteamNetworkingUtils.SendBufferSize = 8 * 1024 * 1024;
-        SteamNetworkingUtils.SendRateMax = 8 * 1024 * 1024;
-        SteamNetworkingUtils.NagleTime = 1024;
+        Events.Post(() => SteamClient.IsValid, () =>
+        {
+            SteamNetworkingUtils.SendBufferSize = 8 * 1024 * 1024;
+            SteamNetworkingUtils.SendRateMax = 8 * 1024 * 1024;
+            SteamNetworkingUtils.NagleTime = 1024;
+
+            AccId = Id.AccountId;
+            LocalPlayer = new();
+        });
 
         Server.Create();
         Client.Create();

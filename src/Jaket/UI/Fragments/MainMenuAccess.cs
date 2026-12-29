@@ -13,7 +13,7 @@ using static Jaket.UI.Lib.Pal;
 /// <summary> Fragment that provides access to lobbies and ranks. </summary>
 public class MainMenuAccess : Fragment
 {
-    public MainMenuAccess(Transform root) : base(root, "MainMenuAccess", true, cond: () => Scene == "Main Menu", hide: () => UI.Access?.Toggle()) { Toggle(); }
+    public MainMenuAccess(Transform root) : base(root, "MainMenuAccess", true, cond: () => Scene == "Main Menu", hide: () => UI.Access?.Toggle()) { }
 
     public override void Toggle()
     {

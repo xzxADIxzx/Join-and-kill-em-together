@@ -25,7 +25,7 @@ public class LocalPlayer : Entity
     /// <inheritdoc cref="RemotePlayer.Audio"/>
     public AudioSource[] Audio = [ null ];
 
-    public LocalPlayer() : base(AccId = Tools.Tools.Id.AccountId, EntityType.Player) { }
+    public LocalPlayer() : base(AccId, EntityType.Player) { }
 
     #region snapshot
 

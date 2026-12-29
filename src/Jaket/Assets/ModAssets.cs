@@ -202,8 +202,12 @@ public static class ModAssets
 
         Load<AudioMixer>("sam-audio", m =>
         {
-            Networking.LocalPlayer.Create();
-            Networking.LocalPlayer.Audio[0].outputAudioMixerGroup = (Mixer = m).FindMatchingGroups("master")[0];
+            Events.Post(() => Networking.LocalPlayer != null, () =>
+            {
+                Networking.LocalPlayer.Create();
+                Networking.LocalPlayer.Audio[0].outputAudioMixerGroup = m.FindMatchingGroups("master")[0];
+            });
+            Mixer = m;
             Settings.Load();
         });
 
