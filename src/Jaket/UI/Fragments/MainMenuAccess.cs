@@ -22,7 +22,10 @@ public class MainMenuAccess : Fragment
         CanvasController.Instance.DefFind("Main Menu (1)/LeftSide/Text (3)").GetComponentsInChildren<TMPro.TextMeshProUGUI>(true).Each(t =>
         {
             t.text += $"\nJAKET V{Version.Readable}";
+
+            Events.Post(() => t.Enable());
         });
+        CanvasController.Instance.DefFind("Main Menu (1)/LeftSide/Holiday Greetings").transform.localPosition += Vector3.down * 18f;
 
         #endregion
         #region lobbies
