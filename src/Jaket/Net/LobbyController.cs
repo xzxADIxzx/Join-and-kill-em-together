@@ -29,7 +29,7 @@ public static class LobbyController
     {
         Events.OnLobbyAction += () =>
         {
-            Log.Debug($"[LOBY] Lobby name is {LobbyConfig.Name ?? "null"}, mode is {LobbyConfig.Mode ?? "null"}, level is {LobbyConfig.Level ?? "null"}");
+            Log.Info($"[LOBY] Lobby name is {LobbyConfig.Name ?? "null"}, mode is {LobbyConfig.Mode ?? "null"}, level is {LobbyConfig.Level ?? "null"}");
 
             if (Online && !IsOwner && LobbyConfig.Banned.Has(AccId.ToString()))
             {
@@ -59,8 +59,12 @@ public static class LobbyController
             }
         };
 
-        Events.OnLoad += () => LobbyConfig.Level = Scene;
-        Events.OnMainMenuLoad += () => LeaveLobby(false);
+        Events.OnLoad += () =>
+        {
+            LobbyConfig.Level = Scene;
+
+            if (Scene == "Main Menu") LeaveLobby(false);
+        };
     }
 
     /// <summary> Whether there is a player with the given id among the members of the lobby. </summary>
@@ -86,7 +90,6 @@ public static class LobbyController
             Lobby?.SetPrivate();
             LobbyConfig.Reset();
 
-            Events.OnLobbyEnter.Fire();
             Log.Info("[LOBY] Successfully created a lobby");
         });
     }
@@ -129,7 +132,6 @@ public static class LobbyController
                 Owner = lobby.Owner.AccId;
                 IsOwner = false;
 
-                Events.OnLobbyEnter.Fire();
                 Log.Info($"[LOBY] Successfully joined the lobby");
             }
             else Log.Warning($"[LOBY] Couldn't join the lobby, the result is {t.Result}");

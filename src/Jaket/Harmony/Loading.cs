@@ -8,7 +8,7 @@ public static class Loading
 {
     [StaticPatch(typeof(SceneHelper), nameof(SceneHelper.LoadSceneAsync))]
     [Postfix]
-    static void Load() => Events.OnLoadingStart.Fire();
+    static void Load() => Events.OnLoading.Fire();
 
     [DynamicPatch(typeof(FinalRank), nameof(FinalRank.LevelChange))]
     [Prefix]

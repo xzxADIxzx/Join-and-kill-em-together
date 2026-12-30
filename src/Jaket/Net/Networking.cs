@@ -82,7 +82,7 @@ public static class Networking
         Events.EveryTick += Update;
         Events.EveryHalf += Optimize;
 
-        Events.OnLoadingStart += () =>
+        Events.OnLoading += () =>
         {
             if (LobbyController.Online) SceneHelper.SetLoadingSubtext(Random.value < .042f ? "I love you" : "/// MULTIPLAYER VIA JAKET ///");
             Loading = true;

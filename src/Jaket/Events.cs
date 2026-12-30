@@ -16,11 +16,9 @@ public static class Events
     #region events
 
     /// <summary> Triggered when the loading of any scene starts. </summary>
-    public static SafeEvent OnLoadingStart = new("load-start");
+    public static SafeEvent OnLoading = new("load-start");
     /// <summary> Triggered when the loading of any scene ends. </summary>
     public static SafeEvent OnLoad = new("load-end");
-    /// <summary> Triggered when the loading of the main menu ends. </summary>
-    public static SafeEvent OnMainMenuLoad = new("main-menu-load");
 
     /// <summary> Triggered when an action is performed on a lobby. </summary>
     public static SafeEvent OnLobbyAction = new("lobby-action");
@@ -36,30 +34,30 @@ public static class Events
 
     /// <summary> Triggered when a team composition changes. </summary>
     public static SafeEvent OnTeamChange = new("team-change");
-    /// <summary> Triggered when a weapon or hand changes: weapon swap, hand color change. </summary>
+    /// <summary> Triggered when a weapon or a hand changes. </summary>
     public static SafeEvent OnHandChange = new("hand-change");
 
     /// <summary> Triggered every subtick. </summary>
-    public static SafeEvent EveryTick = new("tick");
+    public static SafeEvent EveryTick = new("tick", false);
     /// <summary> Triggered every half a second. </summary>
-    public static SafeEvent EveryHalf = new("half");
+    public static SafeEvent EveryHalf = new("half", false);
 
     #endregion
+    #region thread
 
     /// <summary> Subscribes to several events for proper work. </summary>
     public static void Load()
     {
-        UnityEngine.SceneManagement.SceneManager.sceneLoaded += (_, _) =>
-        {
-            OnLoad.Fire();
-            if (Scene == "Main Menu") OnMainMenuLoad.Fire();
-        };
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += (_, _) => OnLoad.Fire();
 
         SteamMatchmaking.OnLobbyDataChanged += lobby => OnLobbyAction.Fire();
+
+        SteamMatchmaking.OnLobbyEntered += lobby => OnLobbyEnter.Fire();
 
         SteamFriends.OnGameLobbyJoinRequested += (lobby, id) => OnLobbyInvite.Fire(lobby);
 
         SteamMatchmaking.OnLobbyMemberJoined += (lobby, member) => OnMemberJoin.Fire(member);
+
         SteamMatchmaking.OnLobbyMemberLeave += (lobby, member) => OnMemberLeave.Fire(member);
 
         OnLobbyAction += OnTeamChange.Fire;
@@ -78,8 +76,6 @@ public static class Events
         }
         .Start();
     }
-
-    #region thread
 
     /// <summary> Runs the network loop. </summary>
     public static void Loop()
@@ -150,20 +146,25 @@ public static class Events
     #endregion
 
     /// <summary> Guarantees the execution of all listeners regardless of errors. </summary>
-    public class SafeEvent<T>(string name)
+    public class SafeEvent<T>(string name, bool debuggable = true)
     {
         protected byte count;
         protected Cons<T>[] listeners = new Cons<T>[byte.MaxValue + 1];
 
         public void Fire(T t)
         {
+            if (Version.DEBUG && debuggable) Log.Debug($"[EVNT] Running {name} event");
+
             for (byte i = 0; i < count; i++)
             {
                 try
                 {
                     listeners[i](t);
                 }
-                catch (Exception e) { Log.Error($"[EVNT] Caught an exception in the {name} event", e); }
+                catch (Exception e)
+                {
+                    Log.Error($"[EVNT] Caught an exception in the {name} event", e);
+                }
             }
         }
 
@@ -171,9 +172,9 @@ public static class Events
     }
 
     /// <inheritdoc/>
-    public class SafeEvent(string name) : SafeEvent<object>(name)
+    public class SafeEvent(string name, bool debuggable = true) : SafeEvent<object>(name, debuggable)
     {
-        public void Fire() => Fire(null);
+        public void Fire() => Fire(default);
 
         public static SafeEvent operator +(SafeEvent e, Runnable listener) { e.listeners[e.count++] = _ => listener(); return e; }
     }

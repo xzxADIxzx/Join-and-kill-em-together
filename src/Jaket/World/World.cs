@@ -23,7 +23,7 @@ public static class World
     /// <summary> Subscribes to several events for proper work. </summary>
     public static void Load()
     {
-        Events.OnLoadingStart += () =>
+        Events.OnLoading += () =>
         {
             if (LobbyController.Online && LobbyController.IsOwner)
             {
